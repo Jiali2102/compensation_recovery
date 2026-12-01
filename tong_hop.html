@@ -642,6 +642,7 @@ function insightSection() {
     '<input type="date" id="inFrom" style="border:1px solid var(--border);border-radius:6px;padding:6px 8px;"></div>' +
     '<div><label style="display:block;color:var(--muted);font-size:12px;margin-bottom:4px;">Đến ngày</label>' +
     '<input type="date" id="inTo" style="border:1px solid var(--border);border-radius:6px;padding:6px 8px;"></div>' +
+    '<button class="btn primary" type="button" id="inApply">✓ Áp dụng bộ lọc</button>' +
     '<button class="btn primary" type="button" id="inDownload">⬇ Tải Excel</button>' +
     '</div>' +
     '<div id="inFilterBar" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;"></div>' +
@@ -776,7 +777,6 @@ function renderInsightPanel(key, query) {
     if (key === 'nhom_hang') { insightSelected.san_pham_vn = new Set(); insightSelected.san_pham_en = new Set(); }
     closeAllInsightPanels();
     renderInsightBar();
-    refreshInsightPreview();
   });
 }
 
@@ -850,9 +850,17 @@ function wireInsight() {
     document.addEventListener('click', () => closeAllInsightPanels());
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllInsightPanels(); });
   }
-  document.getElementById('inFrom').addEventListener('change', refreshInsightPreview);
-  document.getElementById('inTo').addEventListener('change', refreshInsightPreview);
-  document.getElementById('inDateField').addEventListener('change', refreshInsightPreview);
+  const inFrom = document.getElementById('inFrom');
+  const inTo = document.getElementById('inTo');
+  if (!inFrom.value && !inTo.value) {
+    const today = new Date();
+    const past = new Date(today.getFullYear(), today.getMonth() - 3, today.getDate());
+    const fmt = d => d.toISOString().slice(0, 10);
+    inFrom.value = fmt(past);
+    inTo.value = fmt(today);
+  }
+  const applyBtn = document.getElementById('inApply');
+  if (applyBtn) applyBtn.addEventListener('click', refreshInsightPreview);
   btn.addEventListener('click', () => {
     const qs = insightSelParams();
     btn.disabled = true;
