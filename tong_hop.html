@@ -836,9 +836,12 @@ function refreshInsightPreview() {
   const crf = (window.CRData && window.CRData.fetch) || (window.top && window.top.CRData && window.top.CRData.fetch) || fetch;
   const qs = insightSelParams();
   crf('/api/insight-report?action=preview&' + qs.join('&'), {credentials: 'include', cache: 'no-store'})
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(r => {
+      if (!r.ok) return r.json().catch(() => ({})).then(j => { throw new Error((j && j.error) || ('HTTP ' + r.status)); });
+      return r.json();
+    })
     .then(data => { if (seq === insightPreviewSeq) renderInsightPreview(data); })
-    .catch(() => { if (seq === insightPreviewSeq) el.innerHTML = '<p class="foot" style="text-align:left;">Không tải được số liệu xem trước.</p>'; });
+    .catch(e => { if (seq === insightPreviewSeq) el.innerHTML = '<p class="foot" style="text-align:left;">Không tải được số liệu xem trước: ' + esc(e.message || 'lỗi không xác định') + '</p>'; });
 }
 
 function wireInsight() {
