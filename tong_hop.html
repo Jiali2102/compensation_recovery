@@ -619,7 +619,7 @@ let INSIGHT_FACETS = null;
 let insightFacetsLoading = false;
 let insightGlobalWired = false;
 let insightOpenKey = null;
-const INSIGHT_TIP = 'Chọn bộ lọc (bấm vào từng ô, có thể chọn nhiều giá trị mỗi loại), tuỳ chỉnh khoảng thời gian và mốc thời gian, rồi tải báo cáo Excel đầy đủ: Tổng quan, theo tháng, theo loại yêu cầu, theo kênh WH/MP, theo mức hư hỏng, theo nhóm hàng/mặt hàng, theo seller, theo nguồn — tất cả bằng công thức tham chiếu sheet Data, kèm biểu đồ.';
+const INSIGHT_TIP = 'Chọn bộ lọc (bấm vào từng ô, có thể chọn nhiều giá trị mỗi loại), tuỳ chỉnh khoảng thời gian, mốc thời gian và đơn vị thống kê (tuần theo ISO T2-CN, hoặc tháng), rồi tải báo cáo Excel đầy đủ: Tổng quan, theo tuần/tháng, theo loại yêu cầu, theo kênh WH/MP, theo mức hư hỏng, theo nhóm hàng/mặt hàng, theo seller, theo nguồn — sheet Data liệt kê toàn bộ dữ liệu không giới hạn số dòng, kèm biểu đồ.';
 const INSIGHT_FILTERS = [
   {key: 'khach_hang', label: 'Khách hàng', param: 'khachHangs'},
   {key: 'loai_yeu_cau', label: 'Loại yêu cầu', param: 'loaiYeuCau'},
@@ -638,6 +638,9 @@ function insightSection() {
     '<div><label style="display:block;color:var(--muted);font-size:12px;margin-bottom:4px;">Mốc thời gian</label>' +
     '<select id="inDateField" style="color:var(--navy);background:#fff;border:1px solid var(--border);border-radius:6px;padding:6px 8px;">' +
     '<option value="tao">Thời gian tạo đơn</option><option value="hen_lay">Thời gian hẹn lấy</option><option value="eform">Ngày duyệt eform</option></select></div>' +
+    '<div><label style="display:block;color:var(--muted);font-size:12px;margin-bottom:4px;">Thống kê theo</label>' +
+    '<select id="inPeriod" style="color:var(--navy);background:#fff;border:1px solid var(--border);border-radius:6px;padding:6px 8px;">' +
+    '<option value="week" selected>Tuần (T2-CN)</option><option value="month">Tháng</option></select></div>' +
     '<div><label style="display:block;color:var(--muted);font-size:12px;margin-bottom:4px;">Từ ngày</label>' +
     '<input type="date" id="inFrom" style="border:1px solid var(--border);border-radius:6px;padding:6px 8px;"></div>' +
     '<div><label style="display:block;color:var(--muted);font-size:12px;margin-bottom:4px;">Đến ngày</label>' +
@@ -675,6 +678,8 @@ function insightSelParams() {
   if (from) qs.push('from=' + encodeURIComponent(from));
   if (to) qs.push('to=' + encodeURIComponent(to));
   qs.push('dateField=' + encodeURIComponent(document.getElementById('inDateField').value));
+  const periodEl = document.getElementById('inPeriod');
+  qs.push('period=' + encodeURIComponent(periodEl ? periodEl.value : 'week'));
   return qs;
 }
 
@@ -810,7 +815,7 @@ function renderInsightPreview(data) {
     '<div class="in-kpi"><div class="l">Số seller</div><div class="v">' + fmtNum(data.kpi.sellers) + '</div></div>' +
     '</div>';
   const trend = '<div class="in-trend">' + data.trend.map(t =>
-    '<div class="col"><div class="val">' + fmtCompact(t.value) + '</div><div class="bar" style="height:' + Math.max(4, Math.round(t.value / max * 90)) + 'px"></div><div class="lab">' + esc(t.month) + '</div></div>'
+    '<div class="col"><div class="val">' + fmtCompact(t.value) + '</div><div class="bar" style="height:' + Math.max(4, Math.round(t.value / max * 90)) + 'px"></div><div class="lab">' + esc(t.label) + '</div></div>'
   ).join('') + '</div>';
   const row1Keys = ['loaiYeuCau', 'channels', 'sellers'];
   const row2Keys = ['groups', 'items', 'sanPhams', 'contentGroups'];
