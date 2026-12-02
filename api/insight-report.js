@@ -89,7 +89,8 @@ export default async function handler(req, res) {
     const from = DATE_RE.test(String(q.from || "")) ? String(q.from) : null;
     const to = DATE_RE.test(String(q.to || "")) ? String(q.to) : null;
     const dateField = ["tao", "hen_lay", "eform"].includes(q.dateField) ? q.dateField : "tao";
-    const sel = { groups, items, sanPhams, sellers, khachHangs, loaiYeuCau, from, to, dateField };
+    const period = q.period === "month" ? "month" : "week";
+    const sel = { groups, items, sanPhams, sellers, khachHangs, loaiYeuCau, from, to, dateField, period };
 
     if (q.action === "meta" || q.action === "facets") {
       const facets = buildFacets(rows, sel);
