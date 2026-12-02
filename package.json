@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@vercel/functions": "^3.12.0",
     "exceljs": "^4.4.0",
     "jszip": "^3.10.1"
   }
