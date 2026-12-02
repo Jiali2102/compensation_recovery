@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "proxy": {
     "entrypoint": "proxy.js",
-    "matcher": ["/tong_hop.html", "/truy_thu.html", "/weekly-report.html"]
+    "matcher": ["/tong_hop.html"]
   }
 }
