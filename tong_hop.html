@@ -139,7 +139,8 @@
   .in-trend .col{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;gap:6px;}
   .in-trend .bar{width:100%;max-width:34px;background:var(--orange);border-radius:4px 4px 0 0;}
   .in-trend .val{font-size:10px;color:var(--muted);white-space:nowrap;}
-  .in-trend .lab{font-size:10.5px;color:var(--navy);font-weight:700;white-space:nowrap;}
+  .in-trend .lab{font-size:10.5px;color:var(--navy);font-weight:700;white-space:nowrap;text-align:center;line-height:1.35;}
+  .in-trend .lab .lab-sub{display:block;font-size:9.5px;font-weight:600;color:var(--muted);}
   .in-ranklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:20px;}
   .in-rankcol .t{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.03em;}
   .in-rankrow{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:7px;}
@@ -814,9 +815,11 @@ function renderInsightPreview(data) {
     '<div class="in-kpi"><div class="l">TB / đơn</div><div class="v">' + fmtVnd(data.kpi.avg) + '</div></div>' +
     '<div class="in-kpi"><div class="l">Số seller</div><div class="v">' + fmtNum(data.kpi.sellers) + '</div></div>' +
     '</div>';
-  const trend = '<div class="in-trend">' + data.trend.map(t =>
-    '<div class="col"><div class="val">' + fmtCompact(t.value) + '</div><div class="bar" style="height:' + Math.max(4, Math.round(t.value / max * 90)) + 'px"></div><div class="lab">' + esc(t.label) + '</div></div>'
-  ).join('') + '</div>';
+  const trend = '<div class="in-trend">' + data.trend.map(t => {
+    const m = /^(.*?)\s*(\(.*\))\s*$/.exec(t.label || '');
+    const labHtml = m ? (esc(m[1]) + '<span class="lab-sub">' + esc(m[2]) + '</span>') : esc(t.label);
+    return '<div class="col"><div class="val">' + fmtCompact(t.value) + '</div><div class="bar" style="height:' + Math.max(4, Math.round(t.value / max * 90)) + 'px"></div><div class="lab">' + labHtml + '</div></div>';
+  }).join('') + '</div>';
   const row1Keys = ['loaiYeuCau', 'channels', 'sellers'];
   const row2Keys = ['groups', 'items', 'sanPhams', 'contentGroups'];
   const ranksRow1 = '<div class="in-ranklist" style="grid-template-columns:repeat(3,1fr);">' + row1Keys.map(k => insightRankColHtml(INSIGHT_RANK_LABELS[k], data.rankings[k])).join('') + '</div>';
@@ -825,7 +828,7 @@ function renderInsightPreview(data) {
     '<p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Ưu tiên hiện các content chưa nhận diện được — anh xem rồi gợi ý từ khóa mới cho em bổ sung.</p>' +
     '<table class="tbl-auto" style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="background:var(--navy);color:#fff;"><th style="text-align:left;padding:6px 10px;">Content (gốc)</th><th style="text-align:left;padding:6px 10px;">Nhóm suy ra</th><th style="text-align:right;padding:6px 10px;">Giá trị</th></tr></thead><tbody>' +
     (data.contentSamples.length ? data.contentSamples.map(s =>
-      '<tr><td style="padding:5px 10px;border-bottom:1px solid var(--border);max-width:460px;">' + esc(s.content) + '</td>' +
+      '<tr><td style="padding:5px 10px;border-bottom:1px solid var(--border);max-width:460px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(s.content) + '">' + esc(s.content.length > 90 ? s.content.slice(0, 90) + '…' : s.content) + '</td>' +
       '<td style="padding:5px 10px;border-bottom:1px solid var(--border);' + (s.group === '(Chưa nhận diện)' ? 'color:var(--muted);' : 'font-weight:700;') + '">' + esc(s.group) + '</td>' +
       '<td style="padding:5px 10px;border-bottom:1px solid var(--border);text-align:right;color:var(--muted);">' + fmtVnd(s.value) + '</td></tr>'
     ).join('') : '<tr><td colspan="3" style="padding:10px;text-align:center;color:var(--muted);">Không có dữ liệu content trong phạm vi đang lọc.</td></tr>') +
