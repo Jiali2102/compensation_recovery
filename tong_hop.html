@@ -215,6 +215,7 @@ function esc(s) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 const fmtNum = n => Math.round(n || 0).toLocaleString('vi-VN');
+const SCOPE_RANGE_LABEL = 'SPE + SPB + Reverse + SPX';
 function fmtMoney(n) {
   n = n || 0;
   const a = Math.abs(n);
@@ -539,7 +540,7 @@ function outTrendSection(d, sfx) {
   const kpis = '<div class="kpis">' +
     '<div class="kpi"><div class="label">Tỷ trọng giá trị</div><div class="value">' + last.share.toFixed(2) + '%</div><div class="sub">' + fmtMoney(last.val) + ' / ' + fmtMoney(last.den) + '</div></div>' +
     '<div class="kpi"><div class="label">Tỷ trọng số đơn</div><div class="value">' + last.countShare.toFixed(2) + '%</div><div class="sub">' + fmtNum(last.count) + ' / ' + fmtNum(last.n) + ' đơn</div></div>' +
-    '<div class="kpi"><div class="label">Theo account</div><div class="value">SPB ' + fmtNum(acc.SPB) + ' · SPE ' + fmtNum(acc.SPE) + '</div><div class="sub">Số đơn bất thường ' + esc(w.label) + '</div></div></div>';
+    '<div class="kpi"><div class="label">Theo account</div><div class="value">' + Object.keys(acc).map(k => esc(k) + ' ' + fmtNum(acc[k])).join(' · ') + '</div><div class="sub">Số đơn bất thường ' + esc(w.label) + '</div></div></div>';
   const bars = trendBars(ot.map(x => ({label: x.label, den: x.count, selected: x.selected})), 'Cột cam: tuần đang xem. Mỗi cột là số đơn bất thường của tuần.');
   const rows = ot.map(x =>
     '<tr><td>' + esc(x.label) + (x.selected ? ' (đang xem)' : '') + '</td><td>' + fmtNum(x.count) + '</td><td>' + fmtMoney(x.val) + '</td><td>' + x.share.toFixed(2) + '%</td><td>' + x.countShare.toFixed(2) + '%</td><td>' + fmtMoney(x.thr) + '</td></tr>').join('');
@@ -718,7 +719,7 @@ function updateInsightSummary() {
   const st = document.getElementById('inStatus');
   if (!st) return;
   const parts = INSIGHT_FILTERS.filter(f => insightSelected[f.key].size).map(f => f.label + ' (' + insightSelected[f.key].size + ')');
-  st.textContent = parts.length ? 'Đang lọc theo: ' + parts.join(' · ') : 'Chưa áp dụng bộ lọc nào — báo cáo sẽ gồm toàn bộ phạm vi SPE + SPB.';
+  st.textContent = parts.length ? 'Đang lọc theo: ' + parts.join(' · ') : 'Chưa áp dụng bộ lọc nào — báo cáo sẽ gồm toàn bộ phạm vi ' + SCOPE_RANGE_LABEL + '.';
 }
 
 function closeAllInsightPanels() {
@@ -989,9 +990,9 @@ function render(d, basis) {
 
   const weekDesc = isHL
     ? esc(w.start) + ' → ' + esc(w.end) + ' (thứ 2 → Chủ nhật, theo ngày hẹn lấy) · tính cả tuần, so với ' + esc(w.total.prevLabel) +
-      (w.isLatest ? ' · dữ liệu hẹn lấy mới nhất đến ' + esc(d.dataThrough) : '') + ' · phạm vi SPE + SPB'
+      (w.isLatest ? ' · dữ liệu hẹn lấy mới nhất đến ' + esc(d.dataThrough) : '') + ' · phạm vi ' + SCOPE_RANGE_LABEL
     : esc(w.start) + ' → ' + esc(w.end) + ' (thứ 4 → thứ 3) · đền bù duyệt eform từ ' + esc(w.approveFrom) + ' · tính cả tuần, so với ' + esc(w.total.prevLabel) +
-      (w.isLatest ? ' · dữ liệu duyệt mới nhất đến ' + esc(d.dataThrough) : '') + ' · phạm vi SPE + SPB';
+      (w.isLatest ? ' · dữ liệu duyệt mới nhất đến ' + esc(d.dataThrough) : '') + ' · phạm vi ' + SCOPE_RANGE_LABEL;
   const weekTrendNote = isHL
     ? 'Cột cam: tuần đang xem. Mỗi tuần tính từ thứ 2 đến hết Chủ nhật theo ngày hẹn lấy.'
     : 'Cột cam: tuần đang xem. Mỗi tuần tính từ thứ 4 đến hết thứ 3, đền bù của tuần được duyệt eform vào thứ 4 ngay sau đó.';
@@ -1005,7 +1006,7 @@ function render(d, basis) {
     '<section><h2>Tháng ' + esc(m.label) + '</h2><div class="underline"></div>' +
     '<p class="desc">' + (m.mode === 'mtd'
       ? 'Lũy kế đến ngày ' + String(m.cutoffDay).padStart(2, '0') + ', so với cùng kỳ ' + esc(m.prevLabel)
-      : 'Cả tháng, so với ' + esc(m.prevLabel)) + ' · phạm vi SPE + SPB</p>' +
+      : 'Cả tháng, so với ' + esc(m.prevLabel)) + ' · phạm vi ' + SCOPE_RANGE_LABEL + '</p>' +
     '<h3>Xu hướng 6 tháng</h3>' + trendBars(m.trend, m.mode === 'mtd' ? 'Cột cam: tháng đang xem (lũy kế).' : 'Cột cam: tháng đang xem.') +
     dimGrid(m.dims, monthCols, gridRows) + '</section>';
 
@@ -1079,8 +1080,8 @@ function buildMarkdown(d, basis) {
   const monthCols = m.mode === 'mtd' ? ['Lũy kế ' + m.label, 'Cùng kỳ ' + m.prevLabel] : [m.label, m.prevLabel];
   let md = '# TỔNG HỢP ĐỀN BÙ (' + (isHL ? 'THEO HẸN LẤY' : 'THEO DUYỆT EFORM') + ') — TUẦN ' + w.label + ' & THÁNG ' + m.label + '\n\n';
   md += isHL
-    ? '_Tuần ' + w.start + ' → ' + w.end + ' (thứ 2 → Chủ nhật, theo ngày hẹn lấy) · dữ liệu hẹn lấy đến ' + d.dataThrough + ' · tổng hợp lúc ' + d.generatedAt + ' · phạm vi SPE + SPB_\n\n'
-    : '_Tuần ' + w.start + ' → ' + w.end + ' (thứ 4 → thứ 3), đền bù duyệt eform từ ' + w.approveFrom + ' · dữ liệu duyệt đến ' + d.dataThrough + ' · tổng hợp lúc ' + d.generatedAt + ' · phạm vi SPE + SPB_\n\n';
+    ? '_Tuần ' + w.start + ' → ' + w.end + ' (thứ 2 → Chủ nhật, theo ngày hẹn lấy) · dữ liệu hẹn lấy đến ' + d.dataThrough + ' · tổng hợp lúc ' + d.generatedAt + ' · phạm vi ' + SCOPE_RANGE_LABEL + '_\n\n'
+    : '_Tuần ' + w.start + ' → ' + w.end + ' (thứ 4 → thứ 3), đền bù duyệt eform từ ' + w.approveFrom + ' · dữ liệu duyệt đến ' + d.dataThrough + ' · tổng hợp lúc ' + d.generatedAt + ' · phạm vi ' + SCOPE_RANGE_LABEL + '_\n\n';
   md += '## Chỉ số chính\n\n';
   md += '- **Đền bù ' + w.label + ':** ' + fmtMoney(w.total.cur) + ' (' + mdPct(w.total.pct) + ' so với ' + w.total.prevLabel + ': ' + fmtMoney(w.total.prev) + ')\n';
   md += '- **Số đơn ' + w.label + ':** ' + fmtNum(w.total.n) + '\n';
