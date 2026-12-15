@@ -28,6 +28,8 @@
       --cur-bg: #FFF3CD;
       --spb: #FE5F00;
       --spe: #0E4174;
+      --reverse: #7FA6C9;
+      --spx: #FF9E64;
     }
 
     * {
@@ -678,7 +680,7 @@
       <div class="top-line"></div>
       <header>
         <div class="header-top">
-          <h1>BÁO CÁO TUẦN - ĐỀN BÙ (SPB / SPE)</h1>
+          <h1>BÁO CÁO TUẦN - ĐỀN BÙ (SPB / SPE / REVERSE / SPX)</h1>
           <div style="display:flex;align-items:center;gap:10px;">
             <span id="statusText"></span>
             <span id="basisSwitcher"></span>
@@ -700,6 +702,8 @@
         <button class="subtab-btn active" data-subtab="tongquan">Tổng quan</button>
         <button class="subtab-btn" data-subtab="spb">Chi tiết SPB</button>
         <button class="subtab-btn" data-subtab="spe">Chi tiết SPE</button>
+        <button class="subtab-btn" data-subtab="reverse">Chi tiết Reverse</button>
+        <button class="subtab-btn" data-subtab="spx">Chi tiết SPX</button>
         <button class="subtab-btn" data-subtab="chuyensau">Chuyên sâu &amp; Đề xuất</button>
         <button class="subtab-btn" data-subtab="thang">Báo cáo tháng</button>
       </div>
@@ -862,8 +866,9 @@
       return sp;
     }
 
-    const CLIENT_ACC = {'18692': 'SPE', '3892833': 'SPB'};
-    const ACC_COLOR = {SPB: 'var(--spb)', SPE: 'var(--spe)'};
+    const CLIENT_ACC = {'18692': 'SPE', '3892833': 'SPB', '224845': 'Reverse', '2781603': 'SPX'};
+    const ACC_LABELS = Object.values(CLIENT_ACC);
+    const ACC_COLOR = {SPB: 'var(--spb)', SPE: 'var(--spe)', Reverse: 'var(--reverse)', SPX: 'var(--spx)'};
 
     let DATE_FIELD = 'ngay_duyet_eform';
     let ALL_ROWS_RAW = [];
@@ -1233,8 +1238,7 @@
 
       const accShare = {};
       RAW.filter(r => r._weekKey === curWeek.key).forEach(r => {accShare[r._acc] = (accShare[r._acc] || 0) + (+r.gia_tri_den_bu || 0);});
-      const spbVal = accShare['SPB'] || 0, speVal = accShare['SPE'] || 0;
-      const accLeader = spbVal >= speVal ? 'SPB' : 'SPE';
+      const accLeader = ACC_LABELS.reduce((best, lbl) => (accShare[lbl] || 0) > (accShare[best] || 0) ? lbl : best, ACC_LABELS[0]);
 
       const accLeaderPct = totalDenBuTuan ? (accShare[accLeader] || 0) / totalDenBuTuan * 100 : 0;
       const topLoaiYCPct = topLoaiYC && totalDenBuTuan ? topLoaiYC[1] / totalDenBuTuan * 100 : 0;
@@ -1259,12 +1263,12 @@
     </div>
     <section>
       <h2>Phân tích đền bù theo Account</h2><div class="underline"></div>
-      <p class="desc">SPB / SPE theo từng tuần (6 tuần gần nhất), kèm MTD/MoM</p>
+      <p class="desc">SPB / SPE / Reverse / SPX theo từng tuần (6 tuần gần nhất), kèm MTD/MoM</p>
       ${tableWrap(accTable)}
     </section>
     <section>
       <h2>Phân tích đền bù theo loại yêu cầu</h2><div class="underline"></div>
-      <p class="desc">Top 6 loại yêu cầu + "Khác" (gộp SPB+SPE), 6 tuần gần nhất, MTD/MoM</p>
+      <p class="desc">Top 6 loại yêu cầu + "Khác" (gộp SPB+SPE+Reverse+SPX), 6 tuần gần nhất, MTD/MoM</p>
       ${tableWrap(locTable)}
     </section>
     <section>
@@ -1415,7 +1419,7 @@
       document.getElementById('app').innerHTML = `
     <section>
       <h2>Root cause (theo san_pham_vn → san_pham)</h2><div class="underline"></div>
-      <p class="desc">Gộp SPB+SPE, top 8 + "Khác", trend 5 tuần + MTD/MoM · dòng nghiêng bên dưới là san_pham gốc · bấm (+) xem tỉ lệ WH/MP và seller</p>
+      <p class="desc">Gộp SPB+SPE+Reverse+SPX, top 8 + "Khác", trend 5 tuần + MTD/MoM · dòng nghiêng bên dưới là san_pham gốc · bấm (+) xem tỉ lệ WH/MP và seller</p>
       ${tableWrap(rootTable)}
     </section>
     <section>
@@ -1464,8 +1468,7 @@
 
       const accShare = {};
       rowsCurMonth.forEach(r => {accShare[r._acc] = (accShare[r._acc] || 0) + (+r.gia_tri_den_bu || 0);});
-      const spbVal = accShare['SPB'] || 0, speVal = accShare['SPE'] || 0;
-      const accLeader = spbVal >= speVal ? 'SPB' : 'SPE';
+      const accLeader = ACC_LABELS.reduce((best, lbl) => (accShare[lbl] || 0) > (accShare[best] || 0) ? lbl : best, ACC_LABELS[0]);
 
       const accLeaderPctThang = totalDenBuThang ? (accShare[accLeader] || 0) / totalDenBuThang * 100 : 0;
       const topLoaiYCPctThang = topLoaiYC && totalDenBuThang ? topLoaiYC[1] / totalDenBuThang * 100 : 0;
@@ -1514,6 +1517,8 @@
       if (currentSubtab === 'tongquan') renderTongQuan();
       else if (currentSubtab === 'spb') renderChiTiet('SPB');
       else if (currentSubtab === 'spe') renderChiTiet('SPE');
+      else if (currentSubtab === 'reverse') renderChiTiet('Reverse');
+      else if (currentSubtab === 'spx') renderChiTiet('SPX');
       else if (currentSubtab === 'chuyensau') renderChuyenSau();
       else if (currentSubtab === 'thang') renderBaoCaoThang();
     }
@@ -1569,6 +1574,8 @@
         {key: 'tongquan', title: 'Tổng quan', fn: renderTongQuan},
         {key: 'spb', title: 'Chi tiết SPB', fn: () => renderChiTiet('SPB')},
         {key: 'spe', title: 'Chi tiết SPE', fn: () => renderChiTiet('SPE')},
+        {key: 'reverse', title: 'Chi tiết Reverse', fn: () => renderChiTiet('Reverse')},
+        {key: 'spx', title: 'Chi tiết SPX', fn: () => renderChiTiet('SPX')},
         {key: 'chuyensau', title: 'Chuyên sâu & Đề xuất', fn: renderChuyenSau},
         {key: 'thang', title: 'Báo cáo tháng', fn: renderBaoCaoThang},
       ];
@@ -1585,7 +1592,7 @@
     function buildMarkdown() {
       const tq = REPORT.tongquan;
       let md = `# BÁO CÁO TUẦN ĐỀN BÙ — ${tq.curWeek.label} (Năm ${selectedYear})\n\n`;
-      md += `_Phạm vi: Shopee Express (SPE) và Shopee Bulky (SPB) · Mốc thời gian: ${DATE_FIELD} · Số liệu THẬT, không ước tính._\n\n`;
+      md += `_Phạm vi: Shopee Express (SPE), Shopee Bulky (SPB), Reverse và SPX · Mốc thời gian: ${DATE_FIELD} · Số liệu THẬT, không ước tính._\n\n`;
       md += `## Tổng quan\n\n`;
       md += `- **Tổng đền bù ${tq.curWeek.label}:** ${fmtMoney(tq.totalDenBuTuan)}\n`;
       md += `- **Loại yêu cầu lớn nhất:** ${tq.topLoaiYC ? tq.topLoaiYC[0] : '—'} (${fmtMoney(tq.topLoaiYC ? tq.topLoaiYC[1] : 0)})\n`;
@@ -1595,7 +1602,7 @@
       md += trendTableToMd('Đền bù theo loại yêu cầu', tq.locTable);
       md += trendTableToMd('Đền bù theo nhóm ngành hàng', tq.nganhTable);
 
-      ['spb', 'spe'].forEach(acc => {
+      ['spb', 'spe', 'reverse', 'spx'].forEach(acc => {
         const d = REPORT[acc];
         if (!d) return;
         md += `## Chi tiết ${acc.toUpperCase()}\n\n`;
@@ -1682,7 +1689,7 @@ ${styleTag}
 <div class="top-line"></div>
 <header>
   <div class="header-top">
-    <h1>BÁO CÁO TUẦN - ĐỀN BÙ (SPB / SPE) — ${weekLabel}</h1>
+    <h1>BÁO CÁO TUẦN - ĐỀN BÙ (SPB / SPE / REVERSE / SPX) — ${weekLabel}</h1>
   </div>
 </header>
 <div class="subtabbar" id="exportSubtabbar">${navButtons}</div>
